@@ -3,7 +3,7 @@
 pkgname=creality-print-appimage
 pkgver=7.3.3 # renovate: datasource=github-releases depName=CrealityOfficial/CrealityPrint
 pkgrel=1
-_build_id=6412
+_build_id=6465
 pkgdesc="Creality Print is a slicer dedicated to FDM printers."
 arch=('x86_64')
 url="https://github.com/CrealityOfficial/CrealityPrint"
