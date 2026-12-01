@@ -20,29 +20,10 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
-        with:
-          install: false
-          cache: false
-      - name: Compute mise cache key
-        id: mise-versions
-        run: echo "key=mise-$(mise current | sort | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
-      - name: Cache mise tools
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.local/share/mise
-          key: ${{ steps.mise-versions.outputs.key }}
-      - name: Install tools
-        run: mise install
-      - name: Check all files (main)
-        if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Check
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: mise exec -- hk check --all
-      - name: Check changed files (PR)
-        if: ${{ github.ref != 'refs/heads/main' }}
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: mise exec -- hk check --from-ref origin/main --to-ref HEAD
+        run: hk check --all
   lint-namcap:
     name: Lint PKGBUILDs (namcap)
     runs-on: ubuntu-latest
