@@ -8,3 +8,6 @@ shellharden = "latest"
 shfmt = "latest"
 yamlfmt = "latest"
 zizmor = "latest"
+
+[settings]
+lockfile = true
