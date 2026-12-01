@@ -12,6 +12,12 @@
       ]
     }
   ],
+  "enabledManagers": [
+    "mise",
+    "dockerfile",
+    "github-actions",
+    "custom.regex"
+  ],
   "extends": [
     "config:recommended",
     ":rebaseStalePrs",
