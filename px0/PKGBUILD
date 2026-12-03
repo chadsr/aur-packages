@@ -7,6 +7,7 @@ pkgdesc="Review workbench and speed-first IDE built for AI-generated code"
 arch=('x86_64' 'aarch64')
 url='https://github.com/px0-ai/px0'
 license=('MIT')
+depends=('glibc')
 makedepends=('go' 'npm')
 checkdepends=('git')
 conflicts=("$pkgname-bin")
