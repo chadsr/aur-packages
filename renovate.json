@@ -10,6 +10,19 @@
       "matchStrings": [
         "pkgver=(?<currentValue>.*) # renovate: datasource=(?<datasource>.*) depName=(?<depName>.*)"
       ]
+    },
+    {
+      "autoReplaceStringTemplate": "releases/download/v{{newValue}}/hk@{{newValue}}#/",
+      "customType": "regex",
+      "datasourceTemplate": "github-tags",
+      "depNameTemplate": "jdx/hk",
+      "extractVersionTemplate": "^v(?<version>.+)$",
+      "managerFilePatterns": [
+        "/^hk\\.pkl$/"
+      ],
+      "matchStrings": [
+        "releases/download/v(?<currentValue>\\d+\\.\\d+\\.\\d+)/hk@\\d+\\.\\d+\\.\\d+#/"
+      ]
     }
   ],
   "enabledManagers": [
@@ -22,10 +35,19 @@
     "config:recommended",
     ":rebaseStalePrs",
     ":semanticCommits",
-    ":semanticCommitScope(deps)",
     "helpers:pinGitHubActionDigests"
   ],
   "mise": {
     "minimumReleaseAge": "7 days"
-  }
+  },
+  "packageRules": [
+    {
+      "groupName": "hk",
+      "matchDepNames": [
+        "hk",
+        "jdx/hk"
+      ],
+      "minimumReleaseAge": "7 days"
+    }
+  ]
 }
