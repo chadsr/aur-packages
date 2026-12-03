@@ -24,5 +24,8 @@
     ":semanticCommits",
     ":semanticCommitScope(deps)",
     "helpers:pinGitHubActionDigests"
-  ]
+  ],
+  "mise": {
+    "minimumReleaseAge": "7 days"
+  }
 }
