@@ -63,10 +63,24 @@ jobs:
           path: .pkgsrc-cache
           key: pkgsrc-${{ matrix.pkgbuild }}-${{ hashFiles(format('{0}/PKGBUILD', matrix.pkgbuild)) }}
       - name: Reset pkgrel on version bump
+        id: reset
         env:
           PKGBUILD_DIR: ${{ matrix.pkgbuild }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: .github/scripts/reset-pkgrel.sh "$PKGBUILD_DIR" "$BASE_SHA"
+      # Runs .github/ci/bump/<pkg>.sh when present.
+      # package-specific source refreshes that depend on the new version and must land before checksums are computed.
+      - name: Run package bump hook
+        if: steps.reset.outputs.version_bumped == 'true'
+        env:
+          PKGBUILD_DIR: ${{ matrix.pkgbuild }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          #!/usr/bin/env bash
+          set -euo pipefail
+
+          hook=".github/ci/bump/$PKGBUILD_DIR.sh"
+          [ ! -f "$hook" ] || "$hook" "$PKGBUILD_DIR"
       - name: Build builder image
         id: build
         uses: $/.github/actions/aur-build
