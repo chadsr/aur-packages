@@ -34,6 +34,7 @@ if [[ -z "$old_pkgver" ]]; then
 elif [ "$old_pkgver" != "$new_pkgver" ]; then
 	sed -i 's/^pkgrel=.*/pkgrel=1/' "$pkgbuild"
 	echo "pkgver changed (${old_pkgver} -> ${new_pkgver}): reset pkgrel to 1"
+	echo "version_bumped=true" >>"${GITHUB_OUTPUT:-/dev/null}"
 else
 	echo "pkgver unchanged (${new_pkgver}); leaving pkgrel"
 fi
