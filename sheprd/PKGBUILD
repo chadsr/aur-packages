@@ -8,7 +8,8 @@ arch=('x86_64' 'aarch64')
 url="https://github.com/sheprd-labs/sheprd"
 license=('Apache-2.0')
 depends=(
-	'libgcc'
+	'glibc'
+	'gcc-libs'
 	'libstdc++' # vendored C/C++ (Luau)
 	'sqlite'
 	'alsa-lib'
@@ -18,8 +19,13 @@ depends=(
 	'wayland'
 	'vulkan-icd-loader'
 	'hicolor-icon-theme'
+	'fontconfig'
+	'freetype2'
+	'gtk3'
+	'webkit2gtk-4.1'
+	'libsoup3'
 )
-makedepends=('cargo' 'fontconfig' 'freetype2') # -sys build scripts probe pkg-config
+makedepends=('cargo')
 checkdepends=('openssh')
 optdepends=(
 	'xdg-utils: open URLs in your browser'
@@ -27,8 +33,8 @@ optdepends=(
 	'openssh: remote workspaces and fleet/desktop pairing'
 	'wl-clipboard: clipboard on Wayland'
 	'xclip: clipboard on X11'
-	'vulkan-radeon: Vulkan driver for AMD GPUs'
-	'vulkan-intel: Vulkan driver for Intel GPUs'
+	'vulkan-radeon'
+	'vulkan-intel'
 )
 provides=('herdr-gpui')
 conflicts=('herdr-gpui' "$pkgname-bin")
