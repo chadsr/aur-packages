@@ -9,6 +9,7 @@ pkgbase = openshell-driver-docker
 	makedepends = cargo
 	makedepends = cmake
 	makedepends = git
+	depends = glibc
 	depends = libgcc
 	optdepends = docker
 	conflicts = openshell<0.1.13
