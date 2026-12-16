@@ -190,6 +190,9 @@ jobs:
         pkgbuild: ${{ fromJSON(needs.find-packages.outputs.packages) }}
     runs-on: ubuntu-latest
     timeout-minutes: 360
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -211,3 +214,19 @@ jobs:
           pkgname: ${{ matrix.pkgbuild }}
           mode: build
           image: ${{ steps.build.outputs.image }}
+      - name: namcap findings (comments on the PR, fails on errors)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PKG: ${{ matrix.pkgbuild }}
+          PR_NUMBER: ${{ github.event.pull_request.head.repo.fork == false && github.event.pull_request.number || '' }}
+        run: |
+          #!/usr/bin/env bash
+          set -euo pipefail
+
+          report="$RUNNER_TEMP/namcap.md"
+          : >"$report"
+          if [ -s namcap-pkg.log ]; then
+            { echo "### namcap (built): $PKG"; echo '```'; cat namcap-pkg.log; echo '```'; } >"$report"
+          fi
+          .github/scripts/pr-comment.sh "<!-- namcap-built:$PKG -->" "$report"
+          ! grep -Eq '^[^[:space:]]+ +E: |^Error: ' namcap-pkg.log

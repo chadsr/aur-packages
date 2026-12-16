@@ -70,6 +70,16 @@
         "* * * * 1"
       ],
       "updateNotScheduled": false
+    },
+    {
+      // the GHCR copy is rebuilt daily; keep digest PRs weekly
+      "matchDepNames": [
+        "ghcr.io/archlinux/archlinux"
+      ],
+      "schedule": [
+        "* * * * 1"
+      ],
+      "updateNotScheduled": false
     }
   ]
 }
