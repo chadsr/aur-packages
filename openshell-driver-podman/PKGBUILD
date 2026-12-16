@@ -15,7 +15,7 @@ options=('!lto')
 # TODO: move to release tags when available
 _commit=d56d7f06e86fdce727b1145c353d861fd3dfea68 # renovate: datasource=git-refs depName=ai-openshell/desktop packageName=https://github.com/ai-openshell/desktop currentValue=main
 source=("$pkgname-$_commit.tar.gz::$url/archive/$_commit.tar.gz")
-b2sums=('SKIP')
+b2sums=('b9aa43b83b6f5c512fb3b74587377bd467e246d08058da36120d1258b2fdee0ac7f8a7e148da6046dd9087091dd596a3c5241577c8b20c941dfcf19631de59d4')
 
 prepare() {
 	cd "desktop-$_commit"
