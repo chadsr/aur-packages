@@ -32,7 +32,7 @@ jobs:
       contents: read
       pull-requests: write
     container:
-      image: archlinux:base-devel@sha256:77c25013573c376b92eb96021aa0e2920d7430c0cb81c44dcfe98838d4b05b4a
+      image: ghcr.io/archlinux/archlinux:base-devel@sha256:81ff2ebb83a0ba4590eb24cb26779fec57c7abe892bd41c4fbc621b0f42cbbc7
     steps:
       - name: Install namcap
         run: pacman -Syu --noconfirm --needed namcap github-cli git

@@ -10,7 +10,7 @@ error_re='^PKGBUILD \([^)]+\) +E: '
 
 # PR: touched packages only; push: all
 if [[ -n "${HEAD_SHA:-}" ]]; then
-	touched=$(git diff --name-only --diff-filter=ACMR "$BASE_SHA" "$HEAD_SHA" -- '*/PKGBUILD' | sort -u)
+	touched=$(git -c safe.directory="$PWD" diff --name-only --diff-filter=ACMR "$BASE_SHA" "$HEAD_SHA" -- '*/PKGBUILD' | sort -u)
 	[[ -n "$touched" ]] && mapfile -t pkgbuilds <<<"$touched"
 else
 	pkgbuilds=(*/PKGBUILD)
