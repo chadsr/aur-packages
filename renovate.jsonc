@@ -12,6 +12,15 @@
       ]
     },
     {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/(^|/)PKGBUILD$/"
+      ],
+      "matchStrings": [
+        "_commit=(?<currentDigest>[0-9a-f]{40}) # renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+) packageName=(?<packageName>\\S+) currentValue=(?<currentValue>\\S+)"
+      ]
+    },
+    {
       "autoReplaceStringTemplate": "releases/download/v{{newValue}}/hk@{{newValue}}#/",
       "customType": "regex",
       "datasourceTemplate": "github-tags",
@@ -48,6 +57,19 @@
         "jdx/hk"
       ],
       "minimumReleaseAge": "7 days"
+    },
+    {
+      // TODO: Remove ai-openshell/desktop schedule once there are tags/releases
+      "matchDatasources": [
+        "git-refs"
+      ],
+      "matchDepNames": [
+        "ai-openshell/desktop"
+      ],
+      "schedule": [
+        "* * * * 1"
+      ],
+      "updateNotScheduled": false
     }
   ]
 }
