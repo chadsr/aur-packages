@@ -85,14 +85,19 @@ build)
 	echo "::endgroup::"
 
 	echo "::group::namcap (built package)"
-	namcap ./*.pkg.tar.* >namcap-pkg.log 2>&1 || true
+	# namcap output: "pkgname E: msg" (W: = warning; "Error:" = fatal)
+	error_re='^[^[:space:]]+ +E: '
+	namcap ./*.pkg.tar.* 2>&1 | grep -vF "Unused shared library '/usr/lib64/ld-linux-" >namcap-pkg.log || true
 	if [ -s namcap-pkg.log ]; then
 		while IFS= read -r line; do
-			echo "::warning file=${INPUT_PKGNAME}/PKGBUILD::namcap: ${line}"
+			level=warning
+			[[ "$line" =~ $error_re || "$line" == Error:* ]] && level=error
+			echo "::$level file=${INPUT_PKGNAME}/PKGBUILD::namcap: ${line}"
 		done <namcap-pkg.log
 	else
 		echo "namcap: no issues found"
 	fi
+	sudo cp -f namcap-pkg.log "$GITHUB_WORKSPACE"
 	echo "::endgroup::"
 	;;
 esac

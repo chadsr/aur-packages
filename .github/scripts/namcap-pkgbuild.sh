@@ -2,29 +2,49 @@
 set -euo pipefail
 
 shopt -s nullglob
-found=0
 summary="${GITHUB_STEP_SUMMARY:-}"
+report=$(mktemp)
+errors=0
+# namcap output: "PKGBUILD (pkgname) E: msg" (W: = warning; "Error:" = fatal)
+error_re='^PKGBUILD \([^)]+\) +E: '
 
-for p in */PKGBUILD; do
+# PR: touched packages only; push: all
+if [[ -n "${HEAD_SHA:-}" ]]; then
+	touched=$(git diff --name-only --diff-filter=ACMR "$BASE_SHA" "$HEAD_SHA" -- '*/PKGBUILD' | sort -u)
+	[[ -n "$touched" ]] && mapfile -t pkgbuilds <<<"$touched"
+else
+	pkgbuilds=(*/PKGBUILD)
+fi
+
+for p in "${pkgbuilds[@]}"; do
 	pkgdir=$(dirname "$p")
 	mapfile -t lines < <(cd "$pkgdir" && namcap PKGBUILD 2>&1 || true)
-	if [ "${#lines[@]}" -gt 0 ]; then
-		found=1
-		for line in "${lines[@]}"; do
-			[[ -z "$line" ]] && continue
-			echo "::warning file=${pkgdir}/PKGBUILD::namcap: ${line}"
-		done
-		if [[ -n "$summary" ]]; then
-			{
-				echo "### namcap: ${pkgdir}"
-				echo '```'
-				printf '%s\n' "${lines[@]}"
-				echo '```'
-			} >>"$summary"
-		fi
-	fi
+	[[ "${#lines[@]}" -eq 0 ]] && continue
+	{
+		echo "### namcap: ${pkgdir}"
+		echo '```'
+		printf '%s\n' "${lines[@]}"
+		echo '```'
+	} | tee -a "$report"
+	for line in "${lines[@]}"; do
+		[[ -z "$line" ]] && continue
+		level=warning
+		[[ "$line" =~ $error_re || "$line" == Error:* ]] && {
+			level=error
+			errors=1
+		}
+		echo "::$level file=${pkgdir}/PKGBUILD::namcap: ${line}"
+	done
 done
 
-if [ "$found" -eq 0 ]; then
-	echo "namcap: no issues in any PKGBUILD"
+if [[ ! -s "$report" ]]; then
+	echo "namcap: no issues"
+else
+	[[ -z "$summary" ]] || cat "$report" >>"$summary"
+fi
+.github/scripts/pr-comment.sh '<!-- namcap-pkgbuild -->' "$report"
+
+# errors fail PRs only
+if [[ -n "${HEAD_SHA:-}" && $errors -eq 1 ]]; then
+	exit 1
 fi

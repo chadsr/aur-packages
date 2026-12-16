@@ -28,13 +28,23 @@ jobs:
     name: Lint PKGBUILDs (namcap)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
     container:
       image: archlinux:base-devel@sha256:77c25013573c376b92eb96021aa0e2920d7430c0cb81c44dcfe98838d4b05b4a
     steps:
+      - name: Install namcap
+        run: pacman -Syu --noconfirm --needed namcap github-cli git
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          fetch-depth: 0
           persist-credentials: false
-      - name: Install namcap
-        run: pacman -Syu --noconfirm --needed namcap
       - name: Check PKGBUILDs with namcap
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          # empty on push/fork PR
+          PR_NUMBER: ${{ github.event.pull_request.head.repo.fork == false && github.event.pull_request.number || '' }}
         run: .github/scripts/namcap-pkgbuild.sh
