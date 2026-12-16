@@ -129,7 +129,7 @@ jobs:
           set -euo pipefail
 
           # a bump hook may also update other packages
-          for dir in $(git status --porcelain -- '*/PKGBUILD' '*/.SRCINFO' | cut -c4- | cut -d/ -f1 | sort -u); do
+          for dir in $(git status --porcelain --untracked-files=no -- '*/PKGBUILD' '*/.SRCINFO' | cut -c4- | cut -d/ -f1 | sort -u); do
             destination="$RUNNER_TEMP/updated-packages/$dir"
             mkdir -p "$destination"
             cp "$dir/PKGBUILD" "$dir/.SRCINFO" "$destination/"

@@ -25,3 +25,5 @@
 
 # mkpkg status files
 .mkpkg_check
+
+.pkgsrc-cache
