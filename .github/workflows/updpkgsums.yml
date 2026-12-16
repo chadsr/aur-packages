@@ -74,6 +74,7 @@ jobs:
         if: steps.reset.outputs.version_bumped == 'true'
         env:
           PKGBUILD_DIR: ${{ matrix.pkgbuild }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           #!/usr/bin/env bash
@@ -123,15 +124,16 @@ jobs:
           fi
       - name: Stage updated package
         if: steps.changed.outputs.changed == 'true'
-        env:
-          PKGBUILD_DIR: ${{ matrix.pkgbuild }}
         run: |
           #!/usr/bin/env bash
           set -euo pipefail
 
-          destination="$RUNNER_TEMP/updated-packages/$PKGBUILD_DIR"
-          mkdir -p "$destination"
-          cp "$PKGBUILD_DIR/PKGBUILD" "$PKGBUILD_DIR/.SRCINFO" "$destination/"
+          # a bump hook may also update other packages
+          for dir in $(git status --porcelain --untracked-files=no -- '*/PKGBUILD' '*/.SRCINFO' | cut -c4- | cut -d/ -f1 | sort -u); do
+            destination="$RUNNER_TEMP/updated-packages/$dir"
+            mkdir -p "$destination"
+            cp "$dir/PKGBUILD" "$dir/.SRCINFO" "$destination/"
+          done
       - name: Upload updated package
         if: steps.changed.outputs.changed == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
