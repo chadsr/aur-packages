@@ -1,0 +1,64 @@
+# Maintainer: chadsr <git at ross dot ch>
+
+pkgname=openshell-sandbox
+pkgver=0.1.14_pre.2 # renovate: datasource=github-tags depName=ai-openshell/openshell
+pkgrel=1
+pkgdesc="Static sandbox runtime that OpenShell compute drivers inject into sandboxes"
+arch=('x86_64' 'aarch64')
+url='https://github.com/ai-openshell/openshell'
+license=('Apache-2.0')
+makedepends=('cargo' 'cmake' 'git' 'musl' 'rust-musl')
+options=('!lto')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$_pkgver.tar.gz")
+b2sums=('SKIP')
+_pkgver="${pkgver//_/-}" # TODO: pkgver cannot contain hyphens; drop once upstream tags have none
+
+prepare() {
+	cd "openshell-$_pkgver"
+	export RUSTC_WRAPPER=
+
+	cargo fetch --locked --target "$CARCH-unknown-linux-musl"
+}
+
+build() {
+	cd "openshell-$_pkgver"
+	local _target="$CARCH-unknown-linux-musl"
+	export CARGO_TARGET_DIR=target
+	export "CC_${_target//-/_}=musl-gcc" # C deps (aws-lc, sqlite) for the musl target
+	export OPENSHELL_GIT_VERSION="$_pkgver"
+	export AWS_LC_SYS_USE_SYSTEM=0
+	export RUSTC_WRAPPER=
+
+	cargo build --frozen --release -p "$pkgname" --target "$_target"
+}
+
+check() {
+	cd "openshell-$_pkgver"
+	local _target="$CARCH-unknown-linux-musl"
+	export CARGO_TARGET_DIR=target
+	export "CC_${_target//-/_}=musl-gcc"
+	export OPENSHELL_GIT_VERSION="$_pkgver"
+	export AWS_LC_SYS_USE_SYSTEM=0
+	export RUSTC_WRAPPER=
+
+	cargo test --frozen --lib -p "$pkgname" --target "$_target"
+
+	# must be static linked (runs inside arbitrary images)
+	local _elf="target/$_target/release/$pkgname" _info
+	_info=$(readelf -ld "$_elf")
+	[[ $_info != *INTERP* && $_info != *NEEDED* ]] || {
+		echo "$_elf is not statically linked" >&2
+		return 1
+	}
+	"$_elf" --version | grep -q "^$pkgname $_pkgver"
+}
+
+package() {
+	cd "openshell-$_pkgver"
+	local _target="$CARCH-unknown-linux-musl"
+
+	# must match sandbox_runtime_path in openshell-driver-x and openshelld .install notes
+	install -Dm0755 "target/$_target/release/$pkgname" "$pkgdir/usr/lib/openshell/$pkgname"
+
+	install -Dm0644 LICENSE THIRD-PARTY-NOTICES -t "$pkgdir/usr/share/licenses/$pkgname/"
+}
