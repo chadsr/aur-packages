@@ -1,7 +1,7 @@
 # Maintainer: chadsr <git at ross dot ch>
 
 pkgname=openshell-sandbox
-pkgver=0.1.14_pre.2 # renovate: datasource=github-tags depName=ai-openshell/openshell
+pkgver=0.1.14_pre.4 # renovate: datasource=github-tags depName=ai-openshell/openshell
 pkgrel=1
 pkgdesc="Static sandbox runtime that OpenShell compute drivers inject into sandboxes"
 arch=('x86_64' 'aarch64')
@@ -9,7 +9,7 @@ url='https://github.com/ai-openshell/openshell'
 license=('Apache-2.0')
 makedepends=('cargo' 'cmake' 'git' 'musl' 'rust-musl')
 options=('!lto')
-source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$_pkgver.tar.gz")
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v${pkgver//_/-}.tar.gz")
 b2sums=('SKIP')
 _pkgver="${pkgver//_/-}" # TODO: pkgver cannot contain hyphens; drop once upstream tags have none
 

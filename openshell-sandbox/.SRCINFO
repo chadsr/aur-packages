@@ -1,6 +1,6 @@
 pkgbase = openshell-sandbox
 	pkgdesc = Static sandbox runtime that OpenShell compute drivers inject into sandboxes
-	pkgver = 0.1.14_pre.2
+	pkgver = 0.1.14_pre.4
 	pkgrel = 1
 	url = https://github.com/ai-openshell/openshell
 	arch = x86_64
@@ -12,7 +12,7 @@ pkgbase = openshell-sandbox
 	makedepends = musl
 	makedepends = rust-musl
 	options = !lto
-	source = openshell-sandbox-0.1.14_pre.2.tar.gz::https://github.com/ai-openshell/openshell/archive/refs/tags/v0.1.14-pre.2.tar.gz
+	source = openshell-sandbox-0.1.14_pre.4.tar.gz::https://github.com/ai-openshell/openshell/archive/refs/tags/v0.1.14-pre.4.tar.gz
 	b2sums = SKIP
 
 pkgname = openshell-sandbox
