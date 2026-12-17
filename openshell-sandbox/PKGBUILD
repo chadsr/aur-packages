@@ -10,7 +10,7 @@ license=('Apache-2.0')
 makedepends=('cargo' 'cmake' 'git' 'musl' 'rust-musl')
 options=('!lto')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v${pkgver//_/-}.tar.gz")
-b2sums=('SKIP')
+b2sums=('4f36f7edeeb2dcf6d5be00d1354debfccf335d1e70f8f50616d01b364b85cef0308c9fc621bfb205915853a492464e29180ae11e3cb59af6cf8fea256e655680')
 _pkgver="${pkgver//_/-}" # TODO: pkgver cannot contain hyphens; drop once upstream tags have none
 
 prepare() {
