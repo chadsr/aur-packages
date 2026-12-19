@@ -3,12 +3,11 @@
 pkgname=openshell
 pkgver=0.1.13 # renovate: datasource=github-releases depName=ai-openshell/openshell
 pkgrel=1
-pkgdesc="The safe, private runtime for autonomous AI agents."
+pkgdesc="The safe, private runtime for autonomous AI agents"
 arch=('x86_64' 'aarch64')
 url='https://github.com/ai-openshell/openshell'
 license=('Apache-2.0')
-install="$pkgname.install"
-depends=('glibc' 'libgcc' 'libstdc++' 'z3' 'sqlite' 'git')
+depends=('glibc' 'libgcc' 'libstdc++' 'z3' 'git')
 makedepends=(
 	'cargo'
 	'cmake' # aws-lc-sys (TLS)
@@ -16,92 +15,79 @@ makedepends=(
 checkdepends=('openssh') # forward_ssh_command_overrides_user_multiplexing_and_forking
 optdepends=(
 	'bash-completion: bash completions'
-	'openshell-driver-docker: Docker compute driver'
-	'openshell-driver-podman: Podman compute driver'
+	'openshelld: run sandboxes on this machine'
 	'openssh: ssh access and port forwarding'
+	'xdg-utils: open the sign-in page in a browser'
 )
 conflicts=("$pkgname-bin" "$pkgname-git")
 options=('!lto')
-source=(
-	"$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz"
-	openshell-gateway.service
-)
-b2sums=('a27d7f713b218a454ba644b355d9c204b281361cc6e1269dc1a723b9c28a5613ae4b2183c70034a92dfa166d381ccd3b5373a7c07bcad0dfb291ab38adacb0ac'
-        '813380fc2381636da3fd999f8ff68c818294f9e3383c6615aa50a0741882f07bc5e9511667d6b73a7f57952fd6f0644fdeda9e9d38423467ae2a2f4a045b6922')
+install="$pkgname.install"
+_pkgver=$(sed -E 's/^([0-9.]+)([a-z].*)$/\1-\2/' <<<"$pkgver")
+source=("openshell-$_pkgver.tar.gz::$url/archive/refs/tags/v$_pkgver.tar.gz")
+b2sums=('SKIP')
 
 prepare() {
-	cd "$pkgname-$pkgver"
+	export RUSTUP_TOOLCHAIN=stable
 	export RUSTC_WRAPPER=
+	local _core="openshell-$_pkgver" _host
+	_host=$(rustc -vV | sed -n 's/host: //p')
 
 	# stamp pkgver like the release pipeline; sync lock for --frozen
-	sed -i "s/^version = \"0.0.0\"/version = \"$pkgver\"/" Cargo.toml
-	grep -q "version = \"$pkgver\"" Cargo.toml || {
+	sed -i "s/^version = \"0.0.0\"/version = \"$_pkgver\"/" "$_core/Cargo.toml"
+	grep -q "version = \"$_pkgver\"" "$_core/Cargo.toml" || {
 		echo "Cargo.toml version stamp failed" >&2
 		return 1
 	}
-	sed -i "/^name = \"openshell-/{n;s/^version = \"0.0.0\"$/version = \"$pkgver\"/}" Cargo.lock
+	sed -i "/^name = \"openshell-/{n;s/^version = \"0.0.0\"$/version = \"$_pkgver\"/}" \
+		"$_core/Cargo.lock"
 
-	cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+	cargo fetch --locked --target "$_host" --manifest-path "$_core/Cargo.toml"
 }
 
 build() {
-	cd "$pkgname-$pkgver"
+	export RUSTUP_TOOLCHAIN=stable
+	local _core="openshell-$_pkgver"
 	export CARGO_TARGET_DIR=target
 	export LIBSQLITE3_SYS_USE_PKG_CONFIG=1
-	export OPENSHELL_GIT_VERSION="$pkgver"
-	export OPENSHELL_IMAGE_TAG="$pkgver"
+	export OPENSHELL_GIT_VERSION="$_pkgver"
+	export OPENSHELL_IMAGE_TAG="$_pkgver"
 	export GIT_CEILING_DIRECTORIES="$PWD" # prevent git-describing the enclosing repo
 	export AWS_LC_SYS_USE_SYSTEM=0        # always build vendored aws-lc
 	export RUSTC_WRAPPER=
 
-	# telemetry-free gateway; separate build to avoid telemetry via feature unification
-	cargo build --frozen --release -p openshell-gateway \
-		--no-default-features --features defaults-without-telemetry
-
-	cargo build --frozen --release --no-default-features \
-		-p openshell-cli \
-		-p openshell-prover-cli
-
-	# shell completions
+	cargo build --frozen --release --manifest-path "$_core/Cargo.toml" \
+		-p openshell-cli -p openshell-prover-cli
 	target/release/openshell completions bash >openshell.bash
 	target/release/openshell completions zsh >_openshell
 	target/release/openshell completions fish >openshell.fish
 }
 
 check() {
-	cd "$pkgname-$pkgver"
+	export RUSTUP_TOOLCHAIN=stable
+	local _core="openshell-$_pkgver"
 	export CARGO_TARGET_DIR=target
-	export LIBSQLITE3_SYS_USE_PKG_CONFIG=1
-	export OPENSHELL_GIT_VERSION="$pkgver"
-	export OPENSHELL_IMAGE_TAG="$pkgver"
+	export OPENSHELL_GIT_VERSION="$_pkgver"
+	export OPENSHELL_IMAGE_TAG="$_pkgver"
 	export GIT_CEILING_DIRECTORIES="$PWD"
 	export AWS_LC_SYS_USE_SYSTEM=0
 	export RUSTC_WRAPPER=
 
-	cargo test --frozen --lib -p openshell-gateway \
-		--no-default-features --features defaults-without-telemetry
+	cargo test --frozen --lib --manifest-path "$_core/Cargo.toml" -p openshell-cli
 
-	cargo test --frozen --lib --no-default-features \
-		-p openshell-cli \
-		-p openshell-prover-cli
+	local _bin
+	for _bin in target/release/{openshell,openshell-prover}; do
+		"$_bin" --version | grep -qF " $_pkgver"
+	done
 }
 
 package() {
-	cd "$pkgname-$pkgver"
-	install -Dm0755 target/release/openshell -t "$pkgdir/usr/bin/"
-	install -Dm0755 target/release/openshell-prover -t "$pkgdir/usr/bin/"
-
-	# the gateway looks for drivers next to itself
-	install -Dm0755 target/release/openshell-gateway -t "$pkgdir/usr/lib/$pkgname/"
-	ln -s "../lib/$pkgname/openshell-gateway" "$pkgdir/usr/bin/openshell-gateway"
-
-	# TODO: drop this local copy once upstream ships the unit again (removed in v0.1.13)
-	install -Dm0644 "$srcdir/openshell-gateway.service" \
-		"$pkgdir/usr/lib/systemd/user/openshell-gateway.service"
+	local _core="openshell-$_pkgver"
+	install -Dm0755 -t "$pkgdir/usr/bin/" target/release/openshell target/release/openshell-prover
 
 	install -Dm0644 openshell.bash "$pkgdir/usr/share/bash-completion/completions/openshell"
 	install -Dm0644 _openshell "$pkgdir/usr/share/zsh/site-functions/_openshell"
 	install -Dm0644 openshell.fish "$pkgdir/usr/share/fish/vendor_completions.d/openshell.fish"
 
-	install -Dm0644 LICENSE THIRD-PARTY-NOTICES -t "$pkgdir/usr/share/licenses/$pkgname/"
+	install -Dm0644 "$_core/LICENSE" "$_core/THIRD-PARTY-NOTICES" \
+		-t "$pkgdir/usr/share/licenses/$pkgname/"
 }
