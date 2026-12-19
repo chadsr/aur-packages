@@ -24,7 +24,7 @@ options=('!lto')
 install="$pkgname.install"
 _pkgver=$(sed -E 's/^([0-9.]+)([a-z].*)$/\1-\2/' <<<"$pkgver")
 source=("openshell-$_pkgver.tar.gz::$url/archive/refs/tags/v$_pkgver.tar.gz")
-b2sums=('SKIP')
+b2sums=('a27d7f713b218a454ba644b355d9c204b281361cc6e1269dc1a723b9c28a5613ae4b2183c70034a92dfa166d381ccd3b5373a7c07bcad0dfb291ab38adacb0ac')
 
 prepare() {
 	export RUSTUP_TOOLCHAIN=stable
