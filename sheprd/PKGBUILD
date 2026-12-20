@@ -8,22 +8,24 @@ arch=('x86_64' 'aarch64')
 url="https://github.com/sheprd-labs/sheprd"
 license=('Apache-2.0')
 depends=(
-	'glibc'
-	'gcc-libs'
-	'libstdc++' # vendored C/C++ (Luau)
-	'sqlite'
 	'alsa-lib'
-	'libxcb'
-	'libxkbcommon'
-	'libxkbcommon-x11'
-	'wayland'
-	'vulkan-icd-loader'
-	'hicolor-icon-theme'
+	'cairo'
 	'fontconfig'
 	'freetype2'
+	'glib2'
+	'glibc'
 	'gtk3'
-	'webkit2gtk-4.1'
+	'hicolor-icon-theme'
+	'libgcc'
 	'libsoup3'
+	'libstdc++' # vendored C/C++ (Luau)
+	'libxcb'
+	'libxkbcommon-x11'
+	'libxkbcommon'
+	'sqlite'
+	'vulkan-icd-loader'
+	'wayland'
+	'webkit2gtk-4.1'
 )
 makedepends=('cargo')
 checkdepends=('openssh')
