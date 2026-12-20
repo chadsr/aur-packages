@@ -10,8 +10,6 @@ license=('Apache-2.0')
 depends=(
 	'alsa-lib'
 	'cairo'
-	'fontconfig'
-	'freetype2'
 	'glib2'
 	'glibc'
 	'gtk3'
