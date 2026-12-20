@@ -19,7 +19,6 @@ pkgbase = openshell
 	optdepends = openshelld: OpenShell desktop daemon
 	optdepends = openssh: ssh access and port forwarding
 	optdepends = xdg-utils: xdg-open
-	provides = openshell
 	provides = openshell-prover
 	conflicts = openshell-bin
 	conflicts = openshell-git

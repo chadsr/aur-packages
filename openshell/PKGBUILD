@@ -7,7 +7,6 @@ pkgdesc="The safe, private runtime for autonomous AI agents."
 arch=('x86_64' 'aarch64')
 url='https://github.com/ai-openshell/openshell'
 license=('Apache-2.0')
-provides=("$pkgname" "$pkgname-prover")
 depends=('glibc' 'libgcc' 'libstdc++' 'z3' 'git')
 makedepends=(
 	'cargo'
@@ -20,6 +19,7 @@ optdepends=(
 	'openssh: ssh access and port forwarding'
 	'xdg-utils: xdg-open'
 )
+provides=('openshell-prover')
 conflicts=("$pkgname-bin" "$pkgname-git")
 options=('!lto')
 install="$pkgname.install"
@@ -36,11 +36,9 @@ prepare() {
 		echo "Cargo.toml version stamp failed" >&2
 		return 1
 	}
-	sed -i "/^name = \"openshell-/{n;s/^version = \"0.0.0\"$/version = \"$pkgver\"/}" \
-		"$pkgname-$pkgver/Cargo.lock"
+	sed -i "/^name = \"openshell-/{n;s/^version = \"0.0.0\"$/version = \"$pkgver\"/}" Cargo.lock
 
-	cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')" \
-		--manifest-path "$pkgname-$pkgver/Cargo.toml"
+	cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
 }
 
 build() {
@@ -53,8 +51,7 @@ build() {
 	export AWS_LC_SYS_USE_SYSTEM=0        # always build vendored aws-lc
 	export RUSTC_WRAPPER=
 
-	cargo build --frozen --release --manifest-path "$pkgname-$pkgver/Cargo.toml" \
-		-p openshell-cli -p openshell-prover-cli
+	cargo build --frozen --release -p openshell-cli -p openshell-prover-cli
 
 	# shell completions
 	target/release/openshell completions bash >openshell.bash
@@ -88,6 +85,5 @@ package() {
 	install -Dm0644 _openshell "$pkgdir/usr/share/zsh/site-functions/_openshell"
 	install -Dm0644 openshell.fish "$pkgdir/usr/share/fish/vendor_completions.d/openshell.fish"
 
-	install -Dm0644 "$pkgname-$pkgver/LICENSE" "$pkgname-$pkgver/THIRD-PARTY-NOTICES" \
-		-t "$pkgdir/usr/share/licenses/$pkgname/"
+	install -Dm0644 LICENSE THIRD-PARTY-NOTICES -t "$pkgdir/usr/share/licenses/$pkgname/"
 }
