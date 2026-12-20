@@ -20,6 +20,7 @@ jobs:
     outputs:
       count: ${{ steps.packages.outputs.count }}
       packages: ${{ steps.packages.outputs.packages }}
+      merge_base: ${{ steps.packages.outputs.merge_base }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -36,9 +37,13 @@ jobs:
           #!/usr/bin/env bash
           set -euo pipefail
 
-          packages=$(.github/scripts/find-changed-packages.sh "$BASE_SHA" "$HEAD_SHA")
-          echo "count=$(jq length <<<"$packages")" >> "$GITHUB_OUTPUT"
-          echo "packages=$packages" >> "$GITHUB_OUTPUT"
+          merge_base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
+          packages=$(.github/scripts/find-changed-packages.sh "$merge_base" "$HEAD_SHA")
+          {
+            echo "count=$(jq length <<<"$packages")"
+            echo "packages=$packages"
+            echo "merge_base=$merge_base"
+          } >> "$GITHUB_OUTPUT"
   update:
     name: Update ${{ matrix.pkgbuild }}
     needs: find-packages
@@ -66,7 +71,7 @@ jobs:
         id: reset
         env:
           PKGBUILD_DIR: ${{ matrix.pkgbuild }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_SHA: ${{ needs.find-packages.outputs.merge_base }}
         run: .github/scripts/reset-pkgrel.sh "$PKGBUILD_DIR" "$BASE_SHA"
       # Runs .github/ci/bump/<pkg>.sh when present.
       # package-specific source refreshes that depend on the new version and must land before checksums are computed.
