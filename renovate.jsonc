@@ -1,5 +1,27 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  // TODO: drop once upstream tags each version
+  "customDatasources": {
+    "openshellKernel": {
+      "defaultRegistryUrlTemplate": "https://raw.githubusercontent.com/ai-openshell/packages/prereleases/openshell-runtime-artifacts/pins.json",
+      "transformTemplates": [
+        "{\"releases\":[{\"version\": kernelVersion}]}"
+      ]
+    },
+    "openshellPrerelease": {
+      "defaultRegistryUrlTemplate": "https://raw.githubusercontent.com/ai-openshell/packages/prereleases/openshell-runtime-artifacts/pins.json",
+      "transformTemplates": [
+        "{\"releases\":[{\"version\": openshellVersion}]}"
+      ]
+    },
+    "openshellKernelRev": {
+      // the commit packages locks; it also moves when only the kernel's config changes
+      "defaultRegistryUrlTemplate": "https://raw.githubusercontent.com/ai-openshell/packages/prereleases/flake.lock",
+      "transformTemplates": [
+        "{\"releases\":[{\"version\": $string(nodes.`sandbox-kernels`.locked.lastModified), \"digest\": nodes.`sandbox-kernels`.locked.rev}]}"
+      ]
+    }
+  },
   "customManagers": [
     {
       "customType": "regex",
@@ -31,6 +53,18 @@
       ],
       "matchStrings": [
         "releases/download/v(?<currentValue>\\d+\\.\\d+\\.\\d+)/hk@\\d+\\.\\d+\\.\\d+#/"
+      ]
+    },
+    {
+      "autoReplaceStringTemplate": "_kernels_rev={{newDigest}} # renovate: currentValue={{newValue}}",
+      "customType": "regex",
+      "datasourceTemplate": "custom.openshellKernelRev",
+      "depNameTemplate": "ai-openshell/sandbox-kernels",
+      "managerFilePatterns": [
+        "/(^|/)PKGBUILD$/"
+      ],
+      "matchStrings": [
+        "_kernels_rev=(?<currentDigest>[0-9a-f]{40}) # renovate: currentValue=(?<currentValue>[0-9]+)"
       ]
     }
   ],
@@ -79,7 +113,23 @@
       "schedule": [
         "* * * * 1"
       ],
-      "updateNotScheduled": false
+      "updateNotScheduled": false,
+    },
+    {
+      "groupName": "openshell",
+      "matchDepNames": [
+        "ai-openshell/openshell",
+        "ai-openshell/packages"
+      ],
+      // orders pre-releases below releases
+      "versioning": "pep440"
+    },
+    {
+      // the lock's timestamp, not a semver
+      "matchDepNames": [
+        "ai-openshell/sandbox-kernels"
+      ],
+      "versioning": "regex:^(?<patch>[0-9]+)$"
     }
   ]
 }
