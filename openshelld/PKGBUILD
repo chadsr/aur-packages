@@ -11,7 +11,6 @@ depends=(
 	'bzip2'
 	'glibc'
 	'libgcc'
-	'sh'
 	'sqlite'
 	'z3'
 	'zstd'
@@ -29,6 +28,7 @@ optdepends=(
 	'openshell-vm-kernel: VM sandboxes'
 	'openshell: OpenShell CLI'
 	'podman: Podman sandboxes'
+	'sh: for openshell-migrate'
 )
 provides=('openshell-migrate')
 backup=('etc/openshell/gateway.toml')
