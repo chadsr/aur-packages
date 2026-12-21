@@ -12,7 +12,6 @@ pkgbase = openshell
 	makedepends = cmake
 	depends = glibc
 	depends = libgcc
-	depends = libstdc++
 	depends = z3
 	depends = git
 	optdepends = bash-completion: bash completions

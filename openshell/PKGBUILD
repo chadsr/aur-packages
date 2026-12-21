@@ -7,7 +7,7 @@ pkgdesc="The safe, private runtime for autonomous AI agents."
 arch=('x86_64' 'aarch64')
 url='https://github.com/ai-openshell/openshell'
 license=('Apache-2.0')
-depends=('glibc' 'libgcc' 'libstdc++' 'z3' 'git')
+depends=('glibc' 'libgcc' 'z3' 'git')
 makedepends=(
 	'cargo'
 	'cmake' # aws-lc-sys (TLS)
@@ -44,7 +44,6 @@ prepare() {
 build() {
 	cd "$pkgname-$pkgver"
 	export CARGO_TARGET_DIR=target
-	export LIBSQLITE3_SYS_USE_PKG_CONFIG=1
 	export OPENSHELL_GIT_VERSION="$pkgver"
 	export OPENSHELL_IMAGE_TAG="$pkgver"
 	export GIT_CEILING_DIRECTORIES="$PWD" # prevent git-describing the enclosing repo
