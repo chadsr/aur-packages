@@ -34,8 +34,7 @@ provides=('openshell-migrate')
 backup=('etc/openshell/gateway.toml')
 options=('!lto')
 install="$pkgname.install"
-# TODO: drop once upstream tags each version
-_packages_rev=523a24c317c2c6dbfba69b7440a892292644f353
+_packages_rev=523a24c317c2c6dbfba69b7440a892292644f353 # TODO: drop once upstream tags each version
 _umoci_ver=0.6.0
 _pkgver=$(sed -E 's/^([0-9.]*[0-9])([a-z].*)$/\1-\2/' <<<"$pkgver")
 source=(
