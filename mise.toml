@@ -1,7 +1,7 @@
 [tools]
 hadolint = "latest"
 hk = "latest"
-jactionlint = "latest"
+arbitre = "latest"
 jq = "latest"
 shellcheck = "latest"
 shellharden = "latest"
