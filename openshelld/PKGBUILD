@@ -7,7 +7,15 @@ pkgdesc="OpenShell desktop drivers"
 arch=('x86_64' 'aarch64')
 url='https://github.com/ai-openshell/desktop'
 license=('Apache-2.0')
-depends=('glibc' 'libgcc' 'libstdc++' 'z3' 'sqlite' 'zstd')
+depends=(
+	'bzip2'
+	'glibc'
+	'libgcc'
+	'sh'
+	'sqlite'
+	'z3'
+	'zstd'
+)
 makedepends=(
 	'cargo'
 	'cmake' # aws-lc-sys (TLS)
