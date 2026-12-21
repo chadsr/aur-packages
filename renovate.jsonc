@@ -4,15 +4,7 @@
   "customDatasources": {
     "openshellKernel": {
       "defaultRegistryUrlTemplate": "https://raw.githubusercontent.com/ai-openshell/packages/prereleases/openshell-runtime-artifacts/pins.json",
-      "transformTemplates": [
-        "{\"releases\":[{\"version\": kernelVersion}]}"
-      ]
-    },
-    "openshellPrerelease": {
-      "defaultRegistryUrlTemplate": "https://raw.githubusercontent.com/ai-openshell/packages/prereleases/openshell-runtime-artifacts/pins.json",
-      "transformTemplates": [
-        "{\"releases\":[{\"version\": openshellVersion}]}"
-      ]
+      "transformTemplates": ["{\"releases\":[{\"version\": kernelVersion}]}"]
     },
     "openshellKernelRev": {
       // the commit packages locks; it also moves when only the kernel's config changes
@@ -20,6 +12,10 @@
       "transformTemplates": [
         "{\"releases\":[{\"version\": $string(nodes.`sandbox-kernels`.locked.lastModified), \"digest\": nodes.`sandbox-kernels`.locked.rev}]}"
       ]
+    },
+    "openshellPrerelease": {
+      "defaultRegistryUrlTemplate": "https://raw.githubusercontent.com/ai-openshell/packages/prereleases/openshell-runtime-artifacts/pins.json",
+      "transformTemplates": ["{\"releases\":[{\"version\": openshellVersion}]}"]
     }
   },
   "customManagers": [
@@ -49,9 +45,7 @@
       "customType": "regex",
       "datasourceTemplate": "custom.openshellKernelRev",
       "depNameTemplate": "ai-openshell/sandbox-kernels",
-      "managerFilePatterns": [
-        "/(^|/)PKGBUILD$/"
-      ],
+      "managerFilePatterns": ["/(^|/)PKGBUILD$/"],
       "matchStrings": [
         "_kernels_rev=(?<currentDigest>[0-9a-f]{40}) # renovate: currentValue=(?<currentValue>[0-9]+)"
       ]
@@ -75,41 +69,26 @@
     },
     {
       // TODO: Remove ai-openshell/desktop schedule once there are tags/releases
-      "matchDatasources": [
-        "git-refs"
-      ],
-      "matchDepNames": [
-        "ai-openshell/desktop"
-      ],
-      "schedule": [
-        "* * * * 1"
-      ],
+      "matchDatasources": ["git-refs"],
+      "matchDepNames": ["ai-openshell/desktop"],
+      "schedule": ["* * * * 1"],
       "updateNotScheduled": false
     },
     {
       // the GHCR copy is rebuilt daily; keep digest PRs weekly
-      "matchDepNames": [
-        "ghcr.io/archlinux/archlinux"
-      ],
-      "schedule": [
-        "* * * * 1"
-      ],
-      "updateNotScheduled": false,
+      "matchDepNames": ["ghcr.io/archlinux/archlinux"],
+      "schedule": ["* * * * 1"],
+      "updateNotScheduled": false
     },
     {
       "groupName": "openshell",
-      "matchDepNames": [
-        "ai-openshell/openshell",
-        "ai-openshell/packages"
-      ],
+      "matchDepNames": ["ai-openshell/openshell", "ai-openshell/packages"],
       // orders pre-releases below releases
       "versioning": "pep440"
     },
     {
       // the lock's timestamp, not a semver
-      "matchDepNames": [
-        "ai-openshell/sandbox-kernels"
-      ],
+      "matchDepNames": ["ai-openshell/sandbox-kernels"],
       "versioning": "regex:^(?<patch>[0-9]+)$"
     }
   ]
