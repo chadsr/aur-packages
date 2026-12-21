@@ -37,7 +37,7 @@ build() {
 	# ARCH= as upstream passes it on every make call (nixpkgs kernel/common-flags.nix)
 	local _arch
 	case "$CARCH" in
-		x86_64) _arch=x86_64 ;;
+		x86_64) _arch=$CARCH ;;
 		aarch64) _arch=arm64 ;;
 		*) echo "Unknown CARCH $CARCH" >&2; return 1 ;;
 	esac
