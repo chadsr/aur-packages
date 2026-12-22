@@ -1,4 +1,6 @@
 [tools]
+arbitre = "latest"
+biome = "latest"
 hadolint = "latest"
 hk = "latest"
 jactionlint = "latest"

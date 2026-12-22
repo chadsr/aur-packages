@@ -4,9 +4,9 @@ import "package://github.com/jdx/hk/releases/download/v2.16.0/hk@2.16.0#/Builtin
 
 local linters = new Mapping {
     ["detect-private-key"] = Builtins.detect_private_key
-    ["jq"] = (Builtins.jq) {
-        // exclude vendor JSON in package dirs
-        glob = Regex(#"^[^/]+\.json$"#)
+    ["biome"] = (Builtins.biome) {
+        exclude = List("vscodium-features/patch.json")
+        glob = List("**/*.js", "**/*.jsx", "**/*.ts", "**/*.tsx", "**/*.json", "**/*.jsonc")
     }
     ["trailing-whitespace"] = Builtins.trailing_whitespace
     ["end-of-file-fixer"] = Builtins.newlines
