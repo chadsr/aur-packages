@@ -19,7 +19,7 @@ echo "::group::Copying files from $WORKPATH to $HOME/gh-action"
 cd "$HOME"
 mkdir gh-action
 cd gh-action
-cp -rfv "$GITHUB_WORKSPACE"/.git ./
+cp -Rfv "$GITHUB_WORKSPACE"/.git ./
 cp -fv "$WORKPATH"/* .
 # Reuse sources restored from cache instead of re-downloading
 shopt -s nullglob
