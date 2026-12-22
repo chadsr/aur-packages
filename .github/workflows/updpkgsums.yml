@@ -67,6 +67,12 @@ jobs:
         with:
           path: .pkgsrc-cache
           key: pkgsrc-${{ matrix.pkgbuild }}-${{ hashFiles(format('{0}/PKGBUILD', matrix.pkgbuild)) }}
+      # follows GitHub Releases once upstream publishes one for pkgver
+      - name: Promote to release tracking
+        env:
+          PKGBUILD_DIR: ${{ matrix.pkgbuild }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: .github/scripts/promote-github-releases.sh "$PKGBUILD_DIR"
       - name: Reset pkgrel on version bump
         id: reset
         env:
