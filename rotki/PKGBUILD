@@ -2,7 +2,7 @@
 
 pkgname=rotki
 pkgver=1.44.3 # renovate: datasource=github-releases depName=rotki/rotki
-pkgrel=1
+pkgrel=2
 pkgdesc='A portfolio tracking, analytics, accounting and management application that protects your privacy'
 arch=('x86_64' 'aarch64')
 url='https://github.com/rotki/rotki'
@@ -10,18 +10,20 @@ license=('AGPL-3.0-only')
 _electron=electron41
 conflicts=("$pkgname-bin")
 depends=(
-	"$_electron"
-	'zlib'
+	'glibc'
 	'hicolor-icon-theme'
+	'libgcc'
+	'zlib'
+	"$_electron"
 )
 makedepends=(
+	'cargo'
+	'libxcrypt-compat'
+	'nodejs'
+	'nvm'
+	'pnpm'
 	'python'
 	'uv'
-	'cargo'
-	'nodejs'
-	'pnpm'
-	'nvm'
-	'libxcrypt-compat'
 )
 options=(!lto)
 source=(
