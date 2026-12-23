@@ -10,12 +10,10 @@ license=('Apache-2.0')
 provides=('forge')
 conflicts=('forge')
 depends=(
-	'bat'
-	'fd'
-	'fzf'
 	'glibc'
 	'libgcc'
 )
+optdepends=('bat')
 makedepends=(
 	'cargo'
 	'clang'
