@@ -1,7 +1,7 @@
 # Maintainer: chadsr <git at ross dot ch>
 
 pkgname=openshell-driver-docker
-pkgver=0.0.0.r20261216.d56d7f06e86f
+pkgver=0.0.0.r20261222.a3843cb1cce8
 pkgrel=1
 pkgdesc="Docker-backed compute driver for local and remote OpenShell gateways."
 arch=('x86_64' 'aarch64')
@@ -13,9 +13,9 @@ optdepends=('docker')
 conflicts=('openshell<0.1.13')
 options=('!lto')
 # TODO: move to release tags when available
-_commit=d56d7f06e86fdce727b1145c353d861fd3dfea68 # renovate: datasource=git-refs depName=ai-openshell/desktop packageName=https://github.com/ai-openshell/desktop currentValue=main
+_commit=a3843cb1cce87f50683cc5cda7e37bec01b6697a # renovate: datasource=git-refs depName=ai-openshell/desktop packageName=https://github.com/ai-openshell/desktop currentValue=main
 source=("$pkgname-$_commit.tar.gz::$url/archive/$_commit.tar.gz")
-b2sums=('b9aa43b83b6f5c512fb3b74587377bd467e246d08058da36120d1258b2fdee0ac7f8a7e148da6046dd9087091dd596a3c5241577c8b20c941dfcf19631de59d4')
+b2sums=('ae0b307c5f30bac93924c2663747968ca5362b2b3c6d3f3aa6daa1e4eec79edd9327be0bf49d28c49f97e21b7313fb9f2a76e30fe7d0d1c091401d7318347b04')
 
 prepare() {
 	cd "desktop-$_commit"
