@@ -1,6 +1,6 @@
 pkgbase = openshell-driver-docker
 	pkgdesc = Docker-backed compute driver for local and remote OpenShell gateways.
-	pkgver = 0.0.0.r20261216.d56d7f06e86f
+	pkgver = 0.0.0.r20261228.5a43fdfc89ec
 	pkgrel = 1
 	url = https://github.com/ai-openshell/desktop
 	arch = x86_64
@@ -14,7 +14,7 @@ pkgbase = openshell-driver-docker
 	optdepends = docker
 	conflicts = openshell<0.1.13
 	options = !lto
-	source = openshell-driver-docker-d56d7f06e86fdce727b1145c353d861fd3dfea68.tar.gz::https://github.com/ai-openshell/desktop/archive/d56d7f06e86fdce727b1145c353d861fd3dfea68.tar.gz
-	b2sums = b9aa43b83b6f5c512fb3b74587377bd467e246d08058da36120d1258b2fdee0ac7f8a7e148da6046dd9087091dd596a3c5241577c8b20c941dfcf19631de59d4
+	source = openshell-driver-docker-5a43fdfc89ec2b161e9c0dc220f9031edfd904b9.tar.gz::https://github.com/ai-openshell/desktop/archive/5a43fdfc89ec2b161e9c0dc220f9031edfd904b9.tar.gz
+	b2sums = 47c2f3c2d1d19d8d544003ec3d3b9729f7c88ffc8dc64de9abe6866b533e6bdc2277bdc712d583d2342cb169aafd6a915a5310ee2e93fce98bc888e96020b32f
 
 pkgname = openshell-driver-docker
