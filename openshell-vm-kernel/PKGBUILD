@@ -1,7 +1,7 @@
 # Maintainer: chadsr <git at ross dot ch>
 
 pkgname=openshell-vm-kernel
-pkgver=6.18.68 # renovate: datasource=custom.openshellKernel depName=ai-openshell/packages
+pkgver=6.18.71 # renovate: datasource=custom.openshellKernel depName=ai-openshell/packages
 pkgrel=2
 pkgdesc="Shared OpenShell guest kernel for desktop and Kubernetes microVMs"
 arch=('x86_64' 'aarch64')
