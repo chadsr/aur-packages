@@ -9,7 +9,7 @@ url='https://github.com/ai-openshell/sandbox-kernels'
 license=('Apache-2.0' 'GPL-2.0-only')
 makedepends=('bc' 'libelf' 'pahole' 'perl' 'python' 'zlib')
 # TODO: move to release tags when available
-_kernels_rev=747c7f6fd5a53a612bd25f8892389ed33a2b1666 # renovate: currentValue=1797454354
+_kernels_rev=293706456f0462592cb152e9f628d9a70e2cbbbf # renovate: currentValue=1798464409
 source=(
 	"sandbox-kernels-$_kernels_rev.tar.gz::$url/archive/$_kernels_rev.tar.gz"
 	"https://cdn.kernel.org/pub/linux/kernel/v${pkgver%%.*}.x/linux-$pkgver.tar.xz"
