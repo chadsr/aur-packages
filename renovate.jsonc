@@ -1,21 +1,17 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  // TODO: drop once upstream tags each version
+  // sandbox-kernels has no tags: packages pins it by rev in flake.lock and by version in pins.json
   "customDatasources": {
     "openshellKernel": {
-      "defaultRegistryUrlTemplate": "https://raw.githubusercontent.com/ai-openshell/packages/prereleases/openshell-runtime-artifacts/pins.json",
+      "defaultRegistryUrlTemplate": "https://raw.githubusercontent.com/ai-openshell/packages/main/openshell-runtime-artifacts/pins.json",
       "transformTemplates": ["{\"releases\":[{\"version\": kernelVersion}]}"]
     },
     "openshellKernelRev": {
       // the commit packages locks; it also moves when only the kernel's config changes
-      "defaultRegistryUrlTemplate": "https://raw.githubusercontent.com/ai-openshell/packages/prereleases/flake.lock",
+      "defaultRegistryUrlTemplate": "https://raw.githubusercontent.com/ai-openshell/packages/main/flake.lock",
       "transformTemplates": [
         "{\"releases\":[{\"version\": $string(nodes.`sandbox-kernels`.locked.lastModified), \"digest\": nodes.`sandbox-kernels`.locked.rev}]}"
       ]
-    },
-    "openshellPrerelease": {
-      "defaultRegistryUrlTemplate": "https://raw.githubusercontent.com/ai-openshell/packages/prereleases/openshell-runtime-artifacts/pins.json",
-      "transformTemplates": ["{\"releases\":[{\"version\": openshellVersion}]}"]
     }
   },
   "customManagers": [
@@ -31,9 +27,10 @@
     },
     {
       "customType": "regex",
+      "extractVersionTemplate": "^v?(?<version>.*)$",
       "managerFilePatterns": ["/(^|/)PKGBUILD$/"],
       "matchStrings": [
-        "_commit=(?<currentDigest>[0-9a-f]{40}) # renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+) packageName=(?<packageName>\\S+) currentValue=(?<currentValue>\\S+)"
+        "_[a-z_]+=(?<currentValue>\\S+) # renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)"
       ]
     },
     {
@@ -75,23 +72,15 @@
       "minimumReleaseAge": "7 days"
     },
     {
-      // TODO: Remove ai-openshell/desktop schedule once there are tags/releases
-      "matchDatasources": ["git-refs"],
-      "matchDepNames": ["ai-openshell/desktop"],
-      "schedule": ["* * * * 1"],
-      "updateNotScheduled": false
-    },
-    {
       // the GHCR copy is rebuilt daily; keep digest PRs weekly
       "matchDepNames": ["ghcr.io/archlinux/archlinux"],
       "schedule": ["* * * * 1"],
       "updateNotScheduled": false
     },
     {
-      "groupName": "openshell",
-      "matchDepNames": ["ai-openshell/openshell", "ai-openshell/packages"],
-      // orders pre-releases below releases
-      "versioning": "pep440"
+      "commitMessageTopic": "{{{depName}}} in {{{packageFileDir}}}",
+      "groupName": "{{{packageFileDir}}}",
+      "matchFileNames": ["/(^|/)PKGBUILD$/"]
     },
     {
       // the lock's timestamp, not a semver

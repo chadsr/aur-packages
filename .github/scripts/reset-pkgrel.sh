@@ -17,7 +17,6 @@ if [ ! -f "$pkgbuild" ]; then
 fi
 
 new_pkgver=$(awk '/^pkgver=/{sub(/^pkgver=/,""); print $1; exit}' "$pkgbuild")
-new_commit=$(awk '/^_commit=/{sub(/^_commit=/,""); print $1; exit}' "$pkgbuild")
 new_vars=$(awk '/^_[a-zA-Z0-9_]+=/{sub(/[[:space:]]+#.*/, ""); print}' "$pkgbuild")
 new_pkgrel=$(awk '/^pkgrel=/{sub(/^pkgrel=/,""); print; exit}' "$pkgbuild")
 
@@ -28,21 +27,19 @@ fi
 
 if base_pkgbuild=$(git show "${base_sha}:${pkgbuild}" 2>/dev/null); then
 	old_pkgver=$(printf '%s\n' "$base_pkgbuild" | awk '/^pkgver=/{sub(/^pkgver=/,""); print $1; exit}')
-	old_commit=$(printf '%s\n' "$base_pkgbuild" | awk '/^_commit=/{sub(/^_commit=/,""); print $1; exit}')
 	old_vars=$(printf '%s\n' "$base_pkgbuild" | awk '/^_[a-zA-Z0-9_]+=/{sub(/[[:space:]]+#.*/, ""); print}')
 	old_pkgrel=$(printf '%s\n' "$base_pkgbuild" | awk '/^pkgrel=/{sub(/^pkgrel=/,""); print; exit}')
 else
 	old_pkgver=""
-	old_commit=""
 	old_vars=""
 	old_pkgrel=""
 fi
 
 if [[ -z "$old_pkgver" ]]; then
 	echo "no base PKGBUILD at ${base_sha}; leaving pkgrel unchanged"
-elif [ "$old_pkgver" != "$new_pkgver" ] || [ "$old_commit" != "$new_commit" ]; then
+elif [ "$old_pkgver" != "$new_pkgver" ]; then
 	sed -i 's/^pkgrel=.*/pkgrel=1/' "$pkgbuild"
-	echo "version changed (${old_pkgver} -> ${new_pkgver}${old_commit:+, _commit ${old_commit:0:12} -> ${new_commit:0:12}}): reset pkgrel to 1"
+	echo "version changed (${old_pkgver} -> ${new_pkgver}): reset pkgrel to 1"
 	echo "version_bumped=true" >>"${GITHUB_OUTPUT:-/dev/null}"
 elif [ "$old_vars" != "$new_vars" ] && [ "$old_pkgrel" = "$new_pkgrel" ]; then
 	# a changed custom variable alters the build, so it is a rebuild, not a new version
