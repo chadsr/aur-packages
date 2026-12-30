@@ -112,8 +112,9 @@ check() {
 	export AWS_LC_SYS_USE_SYSTEM=0
 	export RUSTC_WRAPPER=
 
-	cargo test --frozen --lib -p openshell-sandbox \
-		-- --skip broker_refuses_socket_families_it_cannot_confine # fails due to seccomp profile EPERM vs EAFNOSUPPORT
+	# the network broker tests pin timings that fail under parallel load
+	cargo test --frozen --lib -p openshell-sandbox -- --skip network_broker
+	cargo test --frozen --lib -p openshell-sandbox network_broker -- --test-threads=1
 
 	# must be static linked (runs inside arbitrary images)
 	local _info
