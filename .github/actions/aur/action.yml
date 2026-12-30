@@ -26,9 +26,12 @@ runs:
         INPUT_MODE: ${{ inputs.mode }}
       run: |
         docker run --rm \
+          --security-opt seccomp=unconfined \
           -e INPUT_PKGNAME \
           -e INPUT_MODE \
           -e GITHUB_WORKSPACE \
-          -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE" \
+          -v "${GITHUB_WORKSPACE}:${GITHUB_WORKSPACE}:ro" \
+          -v "${GITHUB_WORKSPACE}/${INPUT_PKGNAME}:${GITHUB_WORKSPACE}/${INPUT_PKGNAME}" \
+          -v "${GITHUB_WORKSPACE}/.pkgsrc-cache:${GITHUB_WORKSPACE}/.pkgsrc-cache" \
           -w "$GITHUB_WORKSPACE" \
           "$IMAGE"

@@ -97,7 +97,7 @@ build)
 	else
 		echo "namcap: no issues found"
 	fi
-	sudo cp -f namcap-pkg.log "$GITHUB_WORKSPACE"
+	sudo cp -f namcap-pkg.log "$WORKPATH"
 	echo "::endgroup::"
 	;;
 esac

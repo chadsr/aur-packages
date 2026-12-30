@@ -236,8 +236,8 @@ jobs:
 
           report="$RUNNER_TEMP/namcap.md"
           : >"$report"
-          if [ -s namcap-pkg.log ]; then
-            { echo "### namcap (built): $PKG"; echo '```'; cat namcap-pkg.log; echo '```'; } >"$report"
+          if [ -s "$PKG/namcap-pkg.log" ]; then
+            { echo "### namcap (built): $PKG"; echo '```'; cat "$PKG/namcap-pkg.log"; echo '```'; } >"$report"
           fi
           .github/scripts/pr-comment.sh "<!-- namcap-built:$PKG -->" "$report"
-          ! grep -Eq '^[^[:space:]]+ +E: |^Error: ' namcap-pkg.log
+          ! grep -Eq '^[^[:space:]]+ +E: |^Error: ' "$PKG/namcap-pkg.log"
