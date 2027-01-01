@@ -8,7 +8,7 @@ pkgdesc="Creality Print is a slicer dedicated to FDM printers."
 arch=('x86_64')
 url="https://github.com/CrealityOfficial/CrealityPrint"
 license=('AGPL-3.0-only')
-depends=('fuse2' 'hicolor-icon-theme')
+depends=('fuse2' 'hicolor-icon-theme') # AppImage runtime dynamically loads libfuse.so.2
 provides=('creality-print')
 conflicts=('creality-print')
 options=(!strip) # necessary otherwise the AppImage file in the package is truncated
@@ -21,9 +21,11 @@ noextract=("${_filename}")
 source_x86_64=(
 	"${_filename}::https://github.com/CrealityOfficial/CrealityPrint/releases/download/v${pkgver}/CrealityPrint-V${pkgver}.${_build_id}-${arch[0]}-Release.AppImage"
 	"CrealityPrint.desktop.patch"
+	"creality-print"
 )
 b2sums_x86_64=('4ef03f214d4f0cce97310479741f9ebb2d08882e83d5a96ff587978268e687fc836abde8f1bacfb2499275580ebb06fbc4af7923e975dfb4c6589a05864c8189'
-               'ae7b31dda7ca9b311e9781314dc5a552da3fd7161f8ed0bb260ceb88e26bdd9903b2ace17436fb5929daf3ba93faa067f627384cb116c346875fe2864ca41e35')
+               'ae7b31dda7ca9b311e9781314dc5a552da3fd7161f8ed0bb260ceb88e26bdd9903b2ace17436fb5929daf3ba93faa067f627384cb116c346875fe2864ca41e35'
+               '27f86b58c1b4dc05318b387855081a3d91ff05f61f7674677b8e459407f65fe4596e7b641bfd4c797ffc2d895fb90e0a74c7900d4cefc09ddd8203d4843216d6')
 
 prepare() {
 	cd "${srcdir}"
@@ -37,10 +39,9 @@ prepare() {
 package() {
 	cd "${srcdir}"
 
-	# Install AppImage and symlink it
+	# Install AppImage and command launcher
 	install -Dm755 "${_filename}" "${pkgdir}/${_install_path}"
-	install -dm755 "${pkgdir}/usr/bin/"
-	ln -s "${_install_path}" "${pkgdir}/usr/bin/${provides[0]}"
+	install -Dm755 "${srcdir}/creality-print" "${pkgdir}/usr/bin/${provides[0]}"
 	# Install desktop file and application icon
 	install -Dm644 "${srcdir}/squashfs-root/CrealityPrint.desktop" "${pkgdir}/usr/share/applications/${provides[0]}.desktop"
 	install -Dm644 "${srcdir}/squashfs-root/CrealityPrint.png" "${pkgdir}/usr/share/icons/hicolor/192x192/apps/${provides[0]}.png"
