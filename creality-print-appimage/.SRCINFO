@@ -13,9 +13,7 @@ pkgbase = creality-print-appimage
 	options = !strip
 	source_x86_64 = CrealityPrint-V8.0.0.7764-x86_64.AppImage::https://github.com/CrealityOfficial/CrealityPrint/releases/download/v8.0.0/CrealityPrint-V8.0.0.7764-x86_64-Release.AppImage
 	source_x86_64 = CrealityPrint.desktop.patch
-	source_x86_64 = creality-print
 	b2sums_x86_64 = 4ef03f214d4f0cce97310479741f9ebb2d08882e83d5a96ff587978268e687fc836abde8f1bacfb2499275580ebb06fbc4af7923e975dfb4c6589a05864c8189
 	b2sums_x86_64 = ae7b31dda7ca9b311e9781314dc5a552da3fd7161f8ed0bb260ceb88e26bdd9903b2ace17436fb5929daf3ba93faa067f627384cb116c346875fe2864ca41e35
-	b2sums_x86_64 = 27f86b58c1b4dc05318b387855081a3d91ff05f61f7674677b8e459407f65fe4596e7b641bfd4c797ffc2d895fb90e0a74c7900d4cefc09ddd8203d4843216d6
 
 pkgname = creality-print-appimage
