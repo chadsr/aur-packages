@@ -1,7 +1,7 @@
 # Maintainer: chadsr <git at ross dot ch>
 
 pkgname=px0
-pkgver=0.1.21 # renovate: datasource=github-releases depName=px0-ai/px0
+pkgver=0.1.22 # renovate: datasource=github-releases depName=px0-ai/px0
 pkgrel=2
 pkgdesc="Review workbench and speed-first IDE built for AI-generated code"
 arch=('x86_64' 'aarch64')
