@@ -21,8 +21,8 @@ release=$(curl -fsSL \
 prefix="CrealityPrint-V${pkgver}."
 suffix="-x86_64-Release.AppImage"
 asset_name=$(jq -er --arg prefix "$prefix" --arg suffix "$suffix" '
-	[.assets[].name | select(startswith($prefix) and endswith($suffix))]
-	| if length == 1 then .[0] else error("expected exactly one matching x86_64 AppImage") end
+	[.assets[] | select(.name | startswith($prefix) and endswith($suffix))]
+	| if length > 0 then max_by(.created_at).name else error("no matching x86_64 AppImage") end
 ' <<<"$release")
 build_id="${asset_name#"$prefix"}"
 build_id="${build_id%"$suffix"}"
