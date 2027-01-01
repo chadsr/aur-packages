@@ -9,7 +9,10 @@ fi
 
 pkgbuild="${pkgdir}/PKGBUILD"
 pkgver=$(sed -nE 's/^pkgver=([^ ]+).*/\1/p' "$pkgbuild")
-[[ -n "$pkgver" ]] || { echo "could not find pkgver in $pkgbuild" >&2; exit 1; }
+[[ -n "$pkgver" ]] || {
+	echo "could not find pkgver in $pkgbuild" >&2
+	exit 1
+}
 
 release=$(curl -fsSL \
 	-H "Authorization: Bearer ${GITHUB_TOKEN:?GITHUB_TOKEN is required}" \
@@ -23,7 +26,10 @@ asset_name=$(jq -er --arg prefix "$prefix" --arg suffix "$suffix" '
 ' <<<"$release")
 build_id="${asset_name#"$prefix"}"
 build_id="${build_id%"$suffix"}"
-[[ "$build_id" =~ ^[0-9]+$ ]] || { echo "invalid build ID in asset name: $asset_name" >&2; exit 1; }
+[[ "$build_id" =~ ^[0-9]+$ ]] || {
+	echo "invalid build ID in asset name: $asset_name" >&2
+	exit 1
+}
 
 if ! grep -qE '^_build_id=[0-9]+$' "$pkgbuild"; then
 	echo "could not find _build_id in $pkgbuild" >&2

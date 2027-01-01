@@ -18,7 +18,10 @@ fi
 
 for p in "${pkgbuilds[@]}"; do
 	pkgdir=$(dirname "$p")
-	mapfile -t lines < <(cd "$pkgdir" && namcap PKGBUILD 2>&1 || true)
+	mapfile -t lines < <(
+		cd "$pkgdir" || exit
+		namcap PKGBUILD 2>&1 || true
+	)
 	[[ "${#lines[@]}" -eq 0 ]] && continue
 	{
 		echo "### namcap: ${pkgdir}"
