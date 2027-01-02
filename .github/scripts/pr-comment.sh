@@ -4,7 +4,8 @@ set -euo pipefail
 # Upserts one PR comment per <marker>; deletes it once <file> is empty.
 # No-op without PR_NUMBER.
 [[ $# -eq 2 ]] || {
-	echo "Usage: $0 <marker> <file>" >&2; exit 2
+	echo "Usage: $0 <marker> <file>" >&2
+	exit 2
 }
 [[ -n "${PR_NUMBER:-}" ]] || exit 0
 
